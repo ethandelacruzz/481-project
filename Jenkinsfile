@@ -27,6 +27,19 @@ pipeline {
                 bat 'mvn package -DskipTests'
             }
         }
+        stage('Build Docker Image') {
+    		steps {
+        		bat 'docker build -t lunar-lander:local .'
+    		}
+		}
+		stage('Push to Docker Hub') {
+    		steps {
+        		withDockerRegistry(registry: [url: '', credentialsId: 'dockerhub-creds']) {
+            	bat 'docker tag lunar-lander:local ethandelacruz/lunar-lander:%BUILD_NUMBER%'
+            	bat 'docker push ethandelacruz/lunar-lander:%BUILD_NUMBER%'
+        	}
+    	}
+}
     }
 
     post {
